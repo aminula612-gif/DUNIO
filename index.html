@@ -1,10 +1,105 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DUNIO</title>
+<title>DUNIO - Social Network</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f2f5;font-family:Arial;color:#1c1e21}
+header{background:white;padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+.logo{font-size:28px;font-weight:bold;color:#1877f2}
+input,textarea{padding:12px;border:0;border-radius:20px;background:#f0f2f5;width:100%;margin:8px 0}
+button{border:0;border-radius:8px;padding:11px 18px;background:#1877f2;color:white;font-weight:bold}
+nav{background:white;display:flex;justify-content:space-around;padding:15px}
+nav a{text-decoration:none;color:#1877f2;font-weight:bold}
+.container{max-width:650px;margin:20px auto;padding:10px}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:15px}
+h2{color:#1877f2}
+.avatar{background:#1877f2;color:white;width:42px;height:42px;border-radius:50%;display:inline-grid;place-items:center;font-weight:bold}
+.actions{display:flex;justify-content:space-around;margin-top:15px;border-top:1px solid #ddd;padding-top:12px}
+.actions button{background:white;color:#555}
+footer{text-align:center;padding:25px;color:#777}
+</style>
 </head>
 <body>
-<h1>Welcome to DUNIO</h1>
-<p>Our website is coming soon.</p>
+
+<header>
+<div class="logo">DUNIO</div>
+<button onclick="alert('Login coming soon')">Login</button>
+</header>
+
+<nav>
+<a href="#">Home</a>
+<a href="#">Friends</a>
+<a href="#">Videos</a>
+<a href="#">Groups</a>
+<a href="#">Market</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<h2>Welcome to DUNIO</h2>
+<p>Connect with friends. Share your world.</p>
+</div>
+
+<div class="card">
+<h3>Create a post</h3>
+<textarea id="postText" rows="3" placeholder="What's on your mind?"></textarea>
+<button onclick="addPost()">Post</button>
+</div>
+
+<div id="feed">
+<div class="card">
+<div class="avatar">D</div>
+<strong>DUNIO Official</strong>
+<p>Welcome to your new social world!</p>
+<div class="actions">
+<button onclick="like(this)">👍 Like</button>
+<button onclick="comment(this)">💬 Comment</button>
+<button onclick="share()">↗ Share</button>
+</div>
+</div>
+</div>
+
+</div>
+
+<footer>© 2026 DUNIO</footer>
+
+<script>
+function addPost(){
+let input=document.getElementById('postText');
+let text=input.value.trim();
+if(!text){alert('Write something first');return;}
+let card=document.createElement('div');
+card.className='card';
+let p=document.createElement('p');
+p.textContent=text;
+let name=document.createElement('strong');
+name.textContent='You';
+let actions=document.createElement('div');
+actions.className='actions';
+actions.innerHTML='<button onclick="like(this)">👍 Like</button><button onclick="comment(this)">💬 Comment</button><button onclick="share()">↗ Share</button>';
+card.append(name,p,actions);
+document.getElementById('feed').prepend(card);
+input.value='';
+}
+function like(btn){
+btn.textContent=btn.textContent.includes('Liked')?'👍 Like':'👍 Liked';
+}
+function comment(btn){
+let text=prompt('Write your comment');
+if(text){
+let p=document.createElement('p');
+p.textContent='💬 '+text;
+btn.closest('.card').appendChild(p);
+}
+}
+function share(){
+alert('Share feature coming soon');
+}
+</script>
+
+</body>
+</html>
