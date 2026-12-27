@@ -1,89 +1,275 @@
-https://vdkmjkfssorrcxuarngv.supabase.co/rest/v1/
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DUNIO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUNIO Social Network</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;font-family:Arial;background:#f0f2f5;color:#222}
-header{background:#1877f2;color:white;padding:18px;font-size:25px;font-weight:bold}
-main{max-width:600px;margin:25px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #ddd}
-input{width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
-button{background:#1877f2;color:white;border:0;padding:12px 18px;border-radius:7px;font-size:16px;margin:5px;cursor:pointer}
-#status{margin-top:12px;color:#1877f2}
-nav{display:flex;justify-content:space-around;background:white;padding:14px;flex-wrap:wrap}
+*{box-sizing:border-box}
+body{margin:0;background:#f0f2f5;font-family:Arial,sans-serif;color:#222}
+header{background:#1769e0;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:bold}
+button{border:0;border-radius:8px;padding:11px 16px;background:#1769e0;color:white;font-weight:bold;cursor:pointer}
+input,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd0d5;border-radius:8px;font-size:15px}
+nav{display:flex;gap:8px;overflow:auto;background:white;padding:10px;position:sticky;top:0}
+nav button{white-space:nowrap}
+main{max-width:680px;margin:20px auto;padding:10px}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:15px;box-shadow:0 1px 4px #0001}
+h2{margin-top:0}
+.muted{color:#65676b;font-size:14px}
+.hidden{display:none}
+.post{white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{background:#e7f0ff;color:#1769e0}
+#message{margin-top:12px;color:#1769e0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header>DUNIO</header>
+
+<header>
+<div class="logo">DUNIO</div>
+<div id="headerUser">Connect with the world</div>
+</header>
+
 <nav>
-<span>🏠 Home</span>
-<span>👥 Friends</span>
-<span>🎬 Videos</span>
-<span>👥 Groups</span>
-<span>🛒 Market</span>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('friends')">Friends</button>
+<button onclick="showPage('videos')">Videos</button>
+<button onclick="showPage('groups')">Groups</button>
+<button onclick="showPage('messages')">Messages</button>
+<button onclick="showPage('notifications')">Notifications</button>
+<button onclick="showPage('market')">Market</button>
+<button onclick="showPage('profile')">Profile</button>
 </nav>
+
 <main>
-<div class="card" id="authBox">
+
+<section id="setup" class="card hidden">
+<h2>Connect DUNIO</h2>
+<p class="muted">Enter your Supabase Publishable Key once on this device.</p>
+<input id="apiKey" placeholder="Supabase Publishable Key">
+<button onclick="saveSetup()">Connect</button>
+</section>
+
+<section id="auth" class="card hidden">
 <h2>Welcome to DUNIO</h2>
-<p>Create your account or login</p>
+<p class="muted">Create your account or login.</p>
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
-<button onclick="signUp()">Sign Up</button>
+<button onclick="signUp()">Create Account</button>
 <button onclick="login()">Login</button>
-<p id="status"></p>
+<div id="message"></div>
+</section>
+
+<section id="app" class="hidden">
+
+<div id="home" class="page">
+<div class="card">
+<h2>Welcome to DUNIO</h2>
+<p class="muted">Share your moments with the world.</p>
+<textarea id="postText" rows="3" placeholder="What's on your mind?"></textarea>
+<button onclick="createPost()">Publish Post</button>
+<div id="postMessage" class="muted"></div>
 </div>
-<div class="card" id="userBox" style="display:none">
-<h2>Welcome!</h2>
-<p id="userEmail"></p>
+<div id="feed"></div>
+</div>
+
+<div id="friends" class="page hidden card">
+<h2>Friends</h2>
+<p>Connect with people and build your community.</p>
+<p class="muted">Friend requests and connections will appear here.</p>
+</div>
+
+<div id="videos" class="page hidden card">
+<h2>Videos</h2>
+<p>Discover and share videos.</p>
+</div>
+
+<div id="groups" class="page hidden card">
+<h2>Groups</h2>
+<p>Create communities and join groups.</p>
+</div>
+
+<div id="messages" class="page hidden card">
+<h2>Messages</h2>
+<p>Private conversations will appear here.</p>
+</div>
+
+<div id="notifications" class="page hidden card">
+<h2>Notifications</h2>
+<p>Your notifications will appear here.</p>
+</div>
+
+<div id="market" class="page hidden card">
+<h2>Marketplace</h2>
+<p>Discover products and services.</p>
+</div>
+
+<div id="profile" class="page hidden card">
+<h2>My Profile</h2>
+<div id="profileEmail"></div>
 <button onclick="logout()">Logout</button>
 </div>
-<div class="card">
-<h2>Connect with friends, share your moments and discover the world.</h2>
-</div>
+
+</section>
 </main>
+
 <script>
 const SUPABASE_URL = "https://vdkmjkfssorrcxuarngv.supabase.co";
-const SUPABASE_KEY = "const SUPABASE_KEY = "YOUR_KEY_HERE";;
+let db = null;
+let currentUser = null;
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+function showMessage(id,text){
+ document.getElementById(id).textContent=text;
+}
+
+function saveSetup(){
+ const key=document.getElementById("apiKey").value.trim();
+ if(!key.startsWith("sb_publishable_")){
+  alert("Enter a valid Supabase Publishable Key.");
+  return;
+ }
+ localStorage.setItem("dunio_publishable_key",key);
+ startDunio();
+}
+
+async function startDunio(){
+ const key=localStorage.getItem("dunio_publishable_key");
+ if(!key){
+  document.getElementById("setup").classList.remove("hidden");
+  return;
+ }
+ db=window.supabase.createClient(SUPABASE_URL,key);
+ document.getElementById("setup").classList.add("hidden");
+
+ const {data,error}=await db.auth.getSession();
+ if(error){
+  showMessage("message",error.message);
+  document.getElementById("auth").classList.remove("hidden");
+  return;
+ }
+ if(data.session){
+  currentUser=data.session.user;
+  showApp();
+ }else{
+  document.getElementById("auth").classList.remove("hidden");
+ }
+}
 
 async function signUp(){
- const email=document.getElementById("email").value;
+ const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
+ if(!email||password.length<6){
+  showMessage("message","Enter an email and a password with at least 6 characters.");
+  return;
+ }
+ showMessage("message","Creating account...");
  const {data,error}=await db.auth.signUp({email,password});
- document.getElementById("status").textContent =
- error ? error.message : "Account created! Check your email to confirm.";
+ if(error){showMessage("message",error.message);return;}
+ if(data.session){
+  currentUser=data.user;
+  showApp();
+ }else{
+  showMessage("message","Account created. Check your email for confirmation.");
+ }
 }
 
 async function login(){
- const email=document.getElementById("email").value;
+ const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
+ if(!email||!password){
+  showMessage("message","Enter your email and password.");
+  return;
+ }
+ showMessage("message","Logging in...");
  const {data,error}=await db.auth.signInWithPassword({email,password});
- document.getElementById("status").textContent =
- error ? error.message : "Login successful!";
- if(data.user) showUser(data.user);
+ if(error){showMessage("message",error.message);return;}
+ currentUser=data.user;
+ showApp();
 }
 
 async function logout(){
  await db.auth.signOut();
- document.getElementById("authBox").style.display="block";
- document.getElementById("userBox").style.display="none";
+ currentUser=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+ document.getElementById("headerUser").textContent="Connect with the world";
 }
 
-function showUser(user){
- document.getElementById("authBox").style.display="none";
- document.getElementById("userBox").style.display="block";
- document.getElementById("userEmail").textContent=user.email;
+function showApp(){
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("headerUser").textContent=currentUser.email;
+ document.getElementById("profileEmail").textContent=currentUser.email;
+ showPage("home");
+ loadPosts();
 }
 
-db.auth.getSession().then(({data})=>{
- if(data.session) showUser(data.session.user);
-});
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ if(page==="home")loadPosts();
+}
+
+async function createPost(){
+ const text=document.getElementById("postText").value.trim();
+ if(!text){showMessage("postMessage","Write something first.");return;}
+ showMessage("postMessage","Publishing...");
+ const {error}=await db.from("posts").insert({
+  user_id:currentUser.id,
+  text:text
+ });
+ if(error){
+  showMessage("postMessage",error.message);
+  return;
+ }
+ document.getElementById("postText").value="";
+ showMessage("postMessage","Post published.");
+ loadPosts();
+}
+
+async function loadPosts(){
+ const feed=document.getElementById("feed");
+ feed.innerHTML="<div class='card'>Loading posts...</div>";
+ const {data,error}=await db.from("posts")
+  .select("id,user_id,text,created_at")
+  .order("created_at",{ascending:false})
+  .limit(50);
+ if(error){
+  feed.innerHTML="<div class='card'>"+escapeHTML(error.message)+"</div>";
+  return;
+ }
+ feed.innerHTML="";
+ if(!data.length){
+  feed.innerHTML="<div class='card'>No posts yet. Be the first to share!</div>";
+  return;
+ }
+ data.forEach(post=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const author=document.createElement("div");
+  author.className="muted";
+  author.textContent=post.user_id===currentUser.id?"You":"DUNIO Member";
+  const content=document.createElement("div");
+  content.className="post";
+  content.textContent=post.text||"";
+  const date=document.createElement("div");
+  date.className="muted";
+  date.textContent=new Date(post.created_at).toLocaleString();
+  card.append(author,content,date);
+  feed.appendChild(card);
+ });
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+startDunio();
 </script>
 </body>
 </html>
-۔
